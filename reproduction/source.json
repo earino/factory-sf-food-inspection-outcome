@@ -1,0 +1,231 @@
+{
+  "construction": {
+    "access_recipe": "GET https://data.sf.gov/resource/5tti-66ds.json with $limit=50000 first; if that page is capped at 50000 rows, paginate with $limit=5000 and $offset=0,5000,... plus $order=:id until a page returns fewer than 5000 rows. Parse the JSON array. Normalize facility_status with trim and uppercase; keep inspection_type equal to routine; drop rows without a parseable date or usable name and address; deduplicate to one row per inspection_id, taking first non-null name, address, postal_code, latitude, longitude, date and status, and assert at most one distinct routine facility_status per inspection_id. Map PASS to 0 and CONDITIONAL PASS and the documented typo variants plus CLOSURE to 1; exclude other or missing statuses rather than labeling them 0. Build facility_key from uppercased trimmed name plus a pipe plus uppercased trimmed address. Compute date-only prior counts and days since from all routine rows dated strictly earlier; compute label-derived prior features for eval and holdout from training-window labels only. Apply fixed half-open splits train [2020-01-01, 2022-01-01), eval [2022-01-15, 2023-01-01), holdout [2023-01-15, 2024-01-01), with the 14-day embargo gaps. Write CSVs sorted by date and inspection_id.",
+    "expected_size": "Observed: 49,562 raw rows; 16,915 distinct inspection_ids; 12,861 routine inspections; 1,223 routine positives (824 CONDITIONAL PASS + 398 CLOSURE + 1 CONDITIIONAL PASS), 9.5% positive. Raw JSON estimated at 20-30 MB; inspection-level output 12,861 rows.",
+    "format": "Socrata JSON records at violation/observation level; one output row per routine inspection_id, with train/eval/holdout CSVs and a binary target.",
+    "source_examples": "facility_status values include PASS (11,638 routine), CONDITIONAL PASS (824), CLOSURE (398), and CONDITIIONAL PASS (1). inspection_type values include routine, reinspection/followup, complaint, and foodborne illness investigation. Example date 2020-03-09; example inspection_id 225620200309; one inspection_id can appear on several violation rows."
+  },
+  "dataset_id": "sf-food-inspection-outcome",
+  "evidence": [
+    {
+      "claim": "The 2020-2023 file covers San Francisco health inspections and records a facility status of Pass, Conditional Pass, or Closure.",
+      "quote": "This dataset contains the results of health inspections conducted by the Department of Public Health from 2020 to 2023. It includes the name and location of each facility inspected, the facility status (Pass, Conditional Pass, or Closure) after the inspection, and violations observed.",
+      "url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds/about_data"
+    },
+    {
+      "claim": "The file is historical only and will not be updated.",
+      "quote": "This dataset is contains historical data only and will not be updated.",
+      "url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds/about_data"
+    },
+    {
+      "claim": "The dataset's Licensing and Attribution section designates the Open Data Commons Public Domain Dedication and License for this dataset.",
+      "quote": "Open Data Commons Public Domain Dedication and License",
+      "url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds/about_data"
+    },
+    {
+      "claim": "The records include the name and location of each facility, so third-party business names are present in the data.",
+      "quote": "the name and location of each facility inspected",
+      "url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds/about_data"
+    },
+    {
+      "claim": "The Socrata metadata for dataset 5tti-66ds declares the PDDL license identifier.",
+      "quote": "\"licenseId\" : \"PDDL\"",
+      "url": "https://data.sf.gov/api/views/5tti-66ds.json"
+    },
+    {
+      "claim": "The same metadata names the license.",
+      "quote": "\"name\" : \"Open Data Commons Public Domain Dedication and License\"",
+      "url": "https://data.sf.gov/api/views/5tti-66ds.json"
+    },
+    {
+      "claim": "The metadata's license terms link points to the PDDL 1.0 document.",
+      "quote": "\"termsLink\" : \"http://opendatacommons.org/licenses/pddl/1.0/\"",
+      "url": "https://data.sf.gov/api/views/5tti-66ds.json"
+    },
+    {
+      "claim": "PDDL 1.0 is a public-domain dedication and license intended to permit free sharing, modification, and use for any purpose without restrictions.",
+      "quote": "The Open Data Commons \u2013 Public Domain Dedication and Licence is a document intended to allow you to freely share, modify, and use this work for any purpose and without any restrictions.",
+      "url": "https://opendatacommons.org/licenses/pddl/1-0/"
+    },
+    {
+      "claim": "PDDL 1.0 does not require attribution or a copy of the license.",
+      "quote": "It is not a requirement that recipients provide further users with a copy of this licence or attribute the original creator of the data or database as a source.",
+      "url": "https://opendatacommons.org/licenses/pddl/1-0/"
+    },
+    {
+      "claim": "PDDL 1.0 states that the relinquishment of rights applies worldwide.",
+      "quote": "The above relinquishment of rights applies worldwide and includes media and formats now known or created in the future.",
+      "url": "https://opendatacommons.org/licenses/pddl/1-0/"
+    },
+    {
+      "claim": "Where dedication or waiver is ineffective, PDDL 1.0 grants a worldwide, royalty-free, non-exclusive license that includes commercial use.",
+      "quote": "The Licensor grants to You a worldwide, royalty-free, non-exclusive, licence to Use the Work for the duration of any applicable Copyright and Database Rights. These rights explicitly include commercial use, and do not exclude any field of endeavour.",
+      "url": "https://opendatacommons.org/licenses/pddl/1-0/"
+    },
+    {
+      "claim": "PDDL 1.0 does not grant trademark rights, so third-party business names remain outside the dedication.",
+      "quote": "This Document does not grant You a licence for any trade marks that the Rightsholder may own or that the Rightsholder may use to cover the Work.",
+      "url": "https://opendatacommons.org/licenses/pddl/1-0/"
+    },
+    {
+      "claim": "PDDL 1.0 does not cover patents.",
+      "quote": "This Document does not cover any patents over the Data or the Database.",
+      "url": "https://opendatacommons.org/licenses/pddl/1-0/"
+    },
+    {
+      "claim": "PDDL 1.0 acknowledges that copyright is national law and may be waived or licensed differently across jurisdictions.",
+      "quote": "Copyright law, as with most other law under the banner of \u201cintellectual property\u201d, is inherently national law.",
+      "url": "https://opendatacommons.org/licenses/pddl/1-0/"
+    },
+    {
+      "claim": "PDDL 1.0 notes that authors may retain moral rights in jurisdictions that do not allow waiver or non-assertion.",
+      "quote": "For jurisdictions not allowing waiver or an agreement not to assert moral rights under Section 3.4 a and b, the author may retain their moral rights over the copyrighted aspects of the Work.",
+      "url": "https://opendatacommons.org/licenses/pddl/1-0/"
+    },
+    {
+      "claim": "The raw file is violation-level: 49,562 rows but only 16,915 distinct inspection IDs.",
+      "quote": "{\"count\":\"49562\",\"count_distinct_inspection_id\":\"16915\"}",
+      "url": "https://data.sf.gov/resource/5tti-66ds.json?$select=count(*),count(distinct%20inspection_id)"
+    },
+    {
+      "claim": "Routine inspections include 824 Conditional Pass outcomes.",
+      "quote": "{\"inspection_type\":\"routine\",\"facility_status\":\"CONDITIONAL PASS\",\"count_distinct_inspection_id\":\"824\"}",
+      "url": "https://data.sf.gov/resource/5tti-66ds.json?$select=inspection_type,facility_status,count(distinct%20inspection_id)&$group=inspection_type,facility_status"
+    },
+    {
+      "claim": "Routine inspections include 398 Closure outcomes.",
+      "quote": "{\"inspection_type\":\"routine\",\"facility_status\":\"CLOSURE\",\"count_distinct_inspection_id\":\"398\"}",
+      "url": "https://data.sf.gov/resource/5tti-66ds.json?$select=inspection_type,facility_status,count(distinct%20inspection_id)&$group=inspection_type,facility_status"
+    },
+    {
+      "claim": "Routine inspections include one CONDITIIONAL PASS typo variant.",
+      "quote": "{\"inspection_type\":\"routine\",\"facility_status\":\"CONDITIIONAL PASS\",\"count_distinct_inspection_id\":\"1\"}",
+      "url": "https://data.sf.gov/resource/5tti-66ds.json?$select=inspection_type,facility_status,count(distinct%20inspection_id)&$group=inspection_type,facility_status"
+    },
+    {
+      "claim": "There are 12,861 routine inspections in the file.",
+      "quote": "{\"n\":\"12861\"}",
+      "url": "https://data.sf.gov/resource/5tti-66ds.json?$select=count(distinct%20inspection_id)%20as%20n&$where=inspection_type='routine'"
+    }
+  ],
+  "limitations": [
+    "The portal labels each row a health inspection and outcome, but 49,562 rows collapse to 16,915 inspection_ids; the file is violation-level and must be deduplicated.",
+    "facility_status contains typo variants; normalize them before defining the label.",
+    "Facility identity is name+address; spelling changes can split one facility, and common chain names can merge distinct sites. This vintage has no documented facility ID field.",
+    "Routine and reinspection/followup visits can share the same inspection_id and date; filtering to inspection_type == 'routine' avoids mixing them, but any same-day routine/reinspection pair is represented only by its routine record.",
+    "Inspections are repeated within facilities, so chronological splits do not guarantee facility independence; residual serial correlation is possible.",
+    "2020 inspections are COVID-disrupted, creating distribution shift in the training period.",
+    "Latitude and longitude are missing for many rows, so location features have substantial missingness.",
+    "The 2020-2023 file lacks permit/facility type, limiting feature richness relative to the 2024-present schema.",
+    "The label is a same-visit outcome, not a multi-year forecast.",
+    "PDDL is a public-domain dedication but does not grant trademark or patent rights; business names remain third-party marks.",
+    "This is retrospective research on a frozen file; it does not establish that these fields were operationally available in real time beyond the published update process."
+  ],
+  "reason": "DataSF publishes a frozen 2020-2023 San Francisco health-inspection file under an explicit PDDL 1.0 public-domain dedication. The file is directly downloadable without an account, documents facility identity/location, inspection date and type, and the final facility_status, and contains enough routine inspections for fixed chronological splits. After filtering to routine inspections and deduplicating violation-level rows by inspection_id, 12,861 routine inspections remain, of which 1,223 ended in Conditional Pass or Closure. No current-visit outcome or violation field is used as an input.",
+  "source": {
+    "attribution": "No attribution required by PDDL 1.0; preserve the portal credit 'Public Health' (City and County of San Francisco).",
+    "citation": "",
+    "documentation_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+    "license": "Open Data Commons Public Domain Dedication and License (PDDL) v1.0",
+    "publisher": "City and County of San Francisco, Department of Public Health (published via DataSF)",
+    "redistribution": true,
+    "terms_excerpt": "\"name\" : \"Open Data Commons Public Domain Dedication and License\"",
+    "terms_url": "https://data.sf.gov/api/views/5tti-66ds.json",
+    "urls": [
+      "https://data.sf.gov/resource/5tti-66ds.json?$limit=50000"
+    ]
+  },
+  "task": {
+    "decision_user": "San Francisco Department of Public Health Food Protection Program inspection supervisor deciding whether to add a second inspector or reserve a same-day re-inspection slot when a routine inspection begins.",
+    "features": [
+      {
+        "availability": "Facility ZIP code from the source record; may be missing.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "ZIP code of the facility from the permit/location record.",
+        "name": "postal_code"
+      },
+      {
+        "availability": "Facility latitude from the source location record; missing for many rows.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "WGS84 latitude of the facility.",
+        "name": "latitude"
+      },
+      {
+        "availability": "Facility longitude from the source location record; missing for many rows.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "WGS84 longitude of the facility.",
+        "name": "longitude"
+      },
+      {
+        "availability": "Derived from the verified inspection date; known once the visit is scheduled. Historical operational availability is assumed, not separately documented.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "Calendar month (1 through 12) of the scheduled routine inspection date.",
+        "name": "inspection_month"
+      },
+      {
+        "availability": "Derived from the verified inspection date; known once the visit is scheduled. Historical operational availability is assumed, not separately documented.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "Day of week of the scheduled routine inspection date, encoded Monday equal to 0 through Sunday equal to 6.",
+        "name": "inspection_day_of_week"
+      },
+      {
+        "availability": "Computed from routine inspection dates strictly before the current visit using normalized name; no outcome labels.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "Number of strictly earlier routine inspections with the same normalized facility name (case and whitespace normalized), a rough chain or multi-site indicator.",
+        "name": "facility_name_frequency"
+      },
+      {
+        "availability": "Computed from routine inspection dates strictly before the current visit using normalized name plus address; no outcome labels.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "Number of strictly earlier routine inspections with the same facility key (normalized name plus address).",
+        "name": "prior_inspection_count"
+      },
+      {
+        "availability": "Computed from prior routine inspections with labels available under the causal rule: training-window labels only for eval and holdout; scored eval and holdout labels are excluded.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "Number of strictly earlier routine inspections of the same facility key with a positive outcome among labels available under the causal rule.",
+        "name": "prior_positive_count"
+      },
+      {
+        "availability": "prior_positive_count divided by the number of prior inspections with labels available under the causal rule; 0 when that denominator is zero. Training-window labels only for eval and holdout.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "prior_positive_count divided by the number of prior inspections with labels available under the causal rule; 0 when that labeled denominator is zero. This is a causal training-label rate, not a rate over scored rows.",
+        "name": "prior_positive_rate"
+      },
+      {
+        "availability": "Computed from the current date and the most recent strictly earlier routine inspection date for the facility key; no labels; missing when none.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "Days between the current inspection date and the most recent strictly earlier routine inspection date for the same facility key; missing when none.",
+        "name": "days_since_last_inspection"
+      },
+      {
+        "availability": "Label of the most recent prior routine inspection with an allowed label under the causal rule; training-window labels only for eval and holdout; missing when no allowed prior label.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "1 if the most recent prior routine inspection with an allowed label ended in Conditional Pass, documented typo variant, or Closure; 0 if it passed; missing when no allowed prior label exists.",
+        "name": "last_prior_status_positive"
+      },
+      {
+        "availability": "Closure count among prior routine inspections with allowed labels under the causal rule; training-window labels only for eval and holdout.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "Number of strictly earlier routine inspections of the same facility key with a Closure outcome among labels available under the causal rule.",
+        "name": "prior_closure_count"
+      },
+      {
+        "availability": "1 when no strictly earlier routine inspection exists for the facility key; dates only.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "1 when there is no strictly earlier routine inspection for the facility key; 0 otherwise.",
+        "name": "cold_start"
+      }
+    ],
+    "outcome_horizon": "The same scheduled inspection visit; the final facility status is recorded at the end of that visit.",
+    "population": "Routine inspections of San Francisco food facilities dated 2020-01-01 through 2023-12-31 with a non-null facility_status mapping to PASS or a documented positive typo variant or CLOSURE, and with usable name plus address; one row per inspection_id. Non-routine visit types and unknown or other statuses are excluded, never labeled negative. Label-derived prior-history features for eval and holdout use training-window labels only.",
+    "prediction_time": "At the start of the scheduled routine inspection (the inspection date), before the inspector enters. Features use the facility permit and location record, the scheduled date, and prior routine inspections. Label-derived prior features for eval and holdout use only training-window labels whose outcomes closed before the scored row; current-visit violations and final status are not used.",
+    "question": "Will a routine food-safety inspection of a San Francisco food facility end in a Conditional Pass or Closure rather than a Pass?",
+    "simple_references": "Majority: always predict Pass. Persistence: last_prior_status_positive, with missing at cold start. Calendar and identity: inspection_month, inspection_day_of_week, postal_code, facility_name_frequency, prior_inspection_count, cold_start.",
+    "split_policy": "Fixed chronological boundaries: train 2020-01-01 through 2021-12-31; eval 2022-01-15 through 2022-12-31; holdout 2023-01-15 through 2023-12-31. Embargo: drop 2022-01-01 through 2022-01-14 and 2023-01-01 through 2023-01-14, creating a 14-day gap at each boundary. No shuffling or random split. Approximate pre-embargo counts: train 5,506 routine inspections and 459 positives; eval 4,660 and 488; holdout 2,695 and 276.",
+    "target": "Binary: 1 if the inspection's final facility_status normalizes to CONDITIONAL PASS or CLOSURE (including the documented typo variants CONDITIIONAL PASS, CONDITIONA PASS, and CONDITONAL PASS), 0 if PASS; routine inspections with any other or missing status are excluded.",
+    "usefulness": "The label is assigned after the visit and is unknown at the decision instant; current violations and final status are excluded. The model combines facility identity, location, season, and strictly prior compliance history to rank likely failing routine inspections. This is a real triage problem for supervisory or re-inspection capacity, and the always-Pass and persistence baselines make lift measurable. The eval and holdout prior-label restriction keeps the evaluation conservative."
+  },
+  "title": "Will a San Francisco routine food inspection end in a Conditional Pass or Closure?",
+  "verdict": "ready"
+}

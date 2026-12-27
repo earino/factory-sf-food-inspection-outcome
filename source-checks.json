@@ -1,0 +1,235 @@
+{
+  "checks": [
+    {
+      "check": "required_source_headers",
+      "observed": [
+        "address",
+        "city",
+        "date",
+        "description",
+        "facility_status",
+        "inspection_id",
+        "inspection_type",
+        "latitude",
+        "longitude",
+        "name",
+        "postal_code",
+        "state",
+        "the_geom",
+        "violation_observed"
+      ],
+      "expected": "required fields inspection_id, date, facility_status, inspection_type, name, address, postal_code, latitude and longitude are present",
+      "passed": true
+    },
+    {
+      "check": "raw_json_row_count",
+      "observed": 49562,
+      "expected": "49,562 rows reported by the publisher count query",
+      "passed": true
+    },
+    {
+      "check": "distinct_inspection_id_count",
+      "observed": 16915,
+      "expected": "16,915 distinct inspection_id values reported by the publisher count query",
+      "passed": true
+    },
+    {
+      "check": "non_routine_rows_excluded",
+      "observed": {
+        "non_routine_rows": 5092,
+        "routine_violation_rows": 44470,
+        "raw_rows": 49562
+      },
+      "expected": "non-routine rows are excluded and non-routine plus routine violation rows account for the raw rows",
+      "passed": true
+    },
+    {
+      "check": "routine_inspection_id_count",
+      "observed": 12861,
+      "expected": "12,861 routine inspection_id values reported by the publisher query",
+      "passed": true
+    },
+    {
+      "check": "routine_group_accounting",
+      "observed": {
+        "deduped_rows": 12853,
+        "skipped_missing_key": 8,
+        "skipped_missing_date": 0,
+        "routine_groups": 12861
+      },
+      "expected": "every routine inspection_id is deduped or explicitly skipped for missing key or date",
+      "passed": true
+    },
+    {
+      "check": "routine_status_conflict_count",
+      "observed": 0,
+      "expected": "0 routine inspection_id values with multiple distinct facility_status values",
+      "passed": true
+    },
+    {
+      "check": "routine_date_conflict_count",
+      "observed": 0,
+      "expected": "0 routine inspection_id values with multiple distinct inspection dates",
+      "passed": true
+    },
+    {
+      "check": "routine_positive_inspection_count",
+      "observed": 1223,
+      "expected": "1,223 routine inspection_id values with documented positive status variants",
+      "passed": true
+    },
+    {
+      "check": "unknown_outcomes_not_negative",
+      "observed": {
+        "unknown_count": 0,
+        "status_counts": {}
+      },
+      "expected": "unknown or other statuses are excluded and never converted to negative labels",
+      "passed": true
+    },
+    {
+      "check": "final_population_nonempty",
+      "observed": 12570,
+      "expected": "at least one row inside the fixed half-open split windows",
+      "passed": true
+    },
+    {
+      "check": "split_row_counts",
+      "observed": {
+        "train": 5498,
+        "eval": 4501,
+        "holdout": 2571
+      },
+      "expected": "train, eval and holdout each nonempty after fixed windows and embargo gaps",
+      "passed": true
+    },
+    {
+      "check": "output_columns_exact",
+      "observed": [
+        "inspection_id",
+        "date",
+        "conditional_pass_or_closure",
+        "postal_code",
+        "latitude",
+        "longitude",
+        "inspection_month",
+        "inspection_day_of_week",
+        "facility_name_frequency",
+        "prior_inspection_count",
+        "prior_positive_count",
+        "prior_positive_rate",
+        "days_since_last_inspection",
+        "last_prior_status_positive",
+        "prior_closure_count",
+        "cold_start"
+      ],
+      "expected": [
+        "inspection_id",
+        "date",
+        "conditional_pass_or_closure",
+        "postal_code",
+        "latitude",
+        "longitude",
+        "inspection_month",
+        "inspection_day_of_week",
+        "facility_name_frequency",
+        "prior_inspection_count",
+        "prior_positive_count",
+        "prior_positive_rate",
+        "days_since_last_inspection",
+        "last_prior_status_positive",
+        "prior_closure_count",
+        "cold_start"
+      ],
+      "passed": true
+    },
+    {
+      "check": "target_binary",
+      "observed": [
+        0,
+        1
+      ],
+      "expected": "[0, 1] with no unknown outcome converted to 0",
+      "passed": true
+    },
+    {
+      "check": "duplicate_inspection_id_count",
+      "observed": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "check": "rows_assigned_to_split_windows",
+      "observed": 12570,
+      "expected": 12570,
+      "passed": true
+    },
+    {
+      "check": "split_window_bounds",
+      "observed": {
+        "train": [
+          "2020-03-09",
+          "2021-12-30"
+        ],
+        "eval": [
+          "2022-01-18",
+          "2022-12-30"
+        ],
+        "holdout": [
+          "2023-01-17",
+          "2023-08-03"
+        ]
+      },
+      "expected": "train [2020-01-01, 2022-01-01), eval [2022-01-15, 2023-01-01), holdout [2023-01-15, 2024-01-01)",
+      "passed": true
+    },
+    {
+      "check": "declared_feature_coverage",
+      "observed": {
+        "postal_code": 12340,
+        "latitude": 4995,
+        "longitude": 4995
+      },
+      "expected": "postal_code, latitude and longitude each have at least one parsed non-null value; missing values remain missing",
+      "passed": true
+    },
+    {
+      "check": "calendar_feature_ranges",
+      "observed": {
+        "month_min": 1,
+        "month_max": 12,
+        "day_min": 0,
+        "day_max": 6
+      },
+      "expected": "inspection_month 1..12 and inspection_day_of_week 0..6",
+      "passed": true
+    },
+    {
+      "check": "prior_history_invariants",
+      "observed": {
+        "facility_name_frequency_ge_prior_inspection_count": true,
+        "closure_le_positive": true,
+        "positive_le_prior": true,
+        "cold_start_matches_zero_prior": true,
+        "rate_between_zero_one": true
+      },
+      "expected": "prior-history counts and cold-start flag are internally consistent",
+      "passed": true
+    },
+    {
+      "check": "last_prior_status_binary",
+      "observed": [
+        0.0,
+        1.0
+      ],
+      "expected": "0 or 1 when present; missing when no allowed prior label",
+      "passed": true
+    },
+    {
+      "check": "days_since_nonnegative",
+      "observed": 7325,
+      "expected": "nonnegative day counts or missing",
+      "passed": true
+    }
+  ]
+}

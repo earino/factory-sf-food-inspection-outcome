@@ -1,0 +1,52 @@
+{
+  "name": "sf-food-inspection-outcome",
+  "description": "Will a routine food-safety inspection of a San Francisco food facility end in a Conditional Pass or Closure rather than a Pass?",
+  "target": "conditional_pass_or_closure",
+  "positive_label": 1,
+  "id_columns": [
+    "inspection_id"
+  ],
+  "columns": [
+    "inspection_id",
+    "date",
+    "conditional_pass_or_closure",
+    "postal_code",
+    "latitude",
+    "longitude",
+    "inspection_month",
+    "inspection_day_of_week",
+    "facility_name_frequency",
+    "prior_inspection_count",
+    "prior_positive_count",
+    "prior_positive_rate",
+    "days_since_last_inspection",
+    "last_prior_status_positive",
+    "prior_closure_count",
+    "cold_start"
+  ],
+  "rows": {
+    "train": 5498,
+    "eval": 4501,
+    "holdout": 2571
+  },
+  "positive_rate": {
+    "train": 0.08348490360130957,
+    "eval": 0.10530993112641635,
+    "holdout": 0.10151691948658109
+  },
+  "split": {
+    "eval": {
+      "end": "2023-01-01",
+      "start": "2022-01-15"
+    },
+    "holdout": {
+      "end": "2024-01-01",
+      "start": "2023-01-15"
+    },
+    "train": {
+      "end": "2022-01-01",
+      "start": "2020-01-01"
+    }
+  },
+  "split_description": "Fixed chronological boundaries: train 2020-01-01 through 2021-12-31; eval 2022-01-15 through 2022-12-31; holdout 2023-01-15 through 2023-12-31. Embargo: drop 2022-01-01 through 2022-01-14 and 2023-01-01 through 2023-01-14, creating a 14-day gap at each boundary. No shuffling or random split. Approximate pre-embargo counts: train 5,506 routine inspections and 459 positives; eval 4,660 and 488; holdout 2,695 and 276."
+}

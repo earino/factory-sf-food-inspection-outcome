@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "terms_url": "https://data.sf.gov/api/views/5tti-66ds.json",
+  "terms_sha256": "766679374233c2a9f7e999ecdc0732c48dbda2a4f71f2972e432df393a96ca3f",
+  "documentation_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+  "documentation_sha256": "00c24af84b61ec103f34de458f71d5a3c66de89e387b12cd597677f6de210ad3",
+  "quoted_excerpt": "\"name\" : \"Open Data Commons Public Domain Dedication and License\"",
+  "excerpt_found": true,
+  "excerpt_match": "contiguous",
+  "scope": "Captured publisher bytes and quote presence; semantic applicability reviewed separately"
+}

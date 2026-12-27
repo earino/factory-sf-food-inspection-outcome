@@ -1,0 +1,378 @@
+{
+  "carry_columns": [
+    "date"
+  ],
+  "evaluation_contract": {
+    "access": "isolated_rows",
+    "cross_row_audit": {
+      "auxiliary_files_review": "Only the declared train, eval and holdout CSVs are written; no fixture labels or answer scaffolds.",
+      "probes": [],
+      "rationale": "Rows are scored independently. Prior date counts use strictly earlier routine inspections; label-derived prior features for eval and holdout use training-window labels only, so scored labels do not enter feature state."
+    },
+    "feature_evidence": {
+      "cold_start": {
+        "availability": "1 when no strictly earlier routine inspection exists for the facility key; dates only.",
+        "source": "Derived from DataSF name, address and date fields",
+        "status": "assumed"
+      },
+      "date": {
+        "availability": "Inspection date in the source JSON; interpreted as the scheduled visit date at prediction time.",
+        "source": "DataSF Health Inspections 2020-2023, date field",
+        "status": "verified"
+      },
+      "days_since_last_inspection": {
+        "availability": "Computed from the current date and the most recent strictly earlier routine inspection date for the facility key; no labels; missing when none.",
+        "source": "Derived from DataSF date, name and address fields",
+        "status": "assumed"
+      },
+      "facility_name_frequency": {
+        "availability": "Computed from routine inspection dates strictly before the current visit using normalized name; no outcome labels.",
+        "source": "Derived from DataSF name and date fields",
+        "status": "assumed"
+      },
+      "inspection_day_of_week": {
+        "availability": "Derived from the verified inspection date; known once the visit is scheduled. Historical operational availability is assumed, not separately documented.",
+        "source": "Derived from DataSF date field",
+        "status": "assumed"
+      },
+      "inspection_id": {
+        "availability": "Stable inspection identifier present in the source JSON; used as the row ID.",
+        "source": "DataSF Health Inspections 2020-2023, inspection_id field",
+        "status": "verified"
+      },
+      "inspection_month": {
+        "availability": "Derived from the verified inspection date; known once the visit is scheduled. Historical operational availability is assumed, not separately documented.",
+        "source": "Derived from DataSF date field",
+        "status": "assumed"
+      },
+      "last_prior_status_positive": {
+        "availability": "Label of the most recent prior routine inspection with an allowed label under the causal rule; training-window labels only for eval and holdout; missing when no allowed prior label.",
+        "source": "Derived from DataSF facility_status, name, address and date fields",
+        "status": "assumed"
+      },
+      "latitude": {
+        "availability": "Facility latitude from the source location record; missing for many rows.",
+        "source": "DataSF Health Inspections 2020-2023, latitude field",
+        "status": "verified"
+      },
+      "longitude": {
+        "availability": "Facility longitude from the source location record; missing for many rows.",
+        "source": "DataSF Health Inspections 2020-2023, longitude field",
+        "status": "verified"
+      },
+      "postal_code": {
+        "availability": "Facility ZIP code from the source record; may be missing.",
+        "source": "DataSF Health Inspections 2020-2023, postal_code field",
+        "status": "verified"
+      },
+      "prior_closure_count": {
+        "availability": "Closure count among prior routine inspections with allowed labels under the causal rule; training-window labels only for eval and holdout.",
+        "source": "Derived from DataSF facility_status, name, address and date fields",
+        "status": "assumed"
+      },
+      "prior_inspection_count": {
+        "availability": "Computed from routine inspection dates strictly before the current visit using normalized name plus address; no outcome labels.",
+        "source": "Derived from DataSF name, address and date fields",
+        "status": "assumed"
+      },
+      "prior_positive_count": {
+        "availability": "Computed from prior routine inspections with labels available under the causal rule: training-window labels only for eval and holdout; scored eval and holdout labels are excluded.",
+        "source": "Derived from DataSF facility_status, name, address and date fields",
+        "status": "assumed"
+      },
+      "prior_positive_rate": {
+        "availability": "prior_positive_count divided by the number of prior inspections with labels available under the causal rule; 0 when that denominator is zero. Training-window labels only for eval and holdout.",
+        "source": "Derived from DataSF facility_status, name, address and date fields",
+        "status": "assumed"
+      }
+    },
+    "limitations": [
+      "Current DataSF historical snapshot; no full-row availability ledger, so training label timing is unverified and the use is retrospective research, not a historical real-time forecasting claim.",
+      "Facility identity is normalized name plus address; spelling changes can split one facility and common chain names can merge distinct sites.",
+      "Routine and reinspection or followup visits can share an inspection_id; filtering to routine avoids mixing, but same-day routine and reinspection pairs are represented only by the routine record.",
+      "2020 inspections are COVID-disrupted, creating distribution shift in the training period.",
+      "Latitude and longitude are missing for many rows; missing values are left missing and are not filled with zero.",
+      "The label is a same-visit outcome, not a multi-year forecast.",
+      "Eval and holdout label-derived prior-history features use training-window labels only; this is conservative and may understate recent facility history.",
+      "Unknown or other facility_status values are excluded, never converted to negative labels.",
+      "PDDL is a public-domain dedication but does not grant trademark or patent rights; business names remain third-party marks.",
+      "This is retrospective research on a frozen file; it does not establish that these fields were operationally available in real time beyond the published update process."
+    ],
+    "selection": {
+      "evidence": "Routine inspections with a known binary final facility_status and usable name plus address; the outcome is used only for the label. At prediction time only prior inspections are used; eval and holdout label-derived history is restricted to training labels.",
+      "kind": "prediction_time",
+      "outcome_conditioning": "Rows require a known binary facility_status; unknown or other statuses are excluded, never labeled negative."
+    },
+    "training_label_timing": "unverified",
+    "use": "retrospective_research",
+    "vintage": {
+      "evidence": "DataSF Health Inspections 2020-2023 historical file; current snapshot with no full-row availability ledger.",
+      "kind": "current_snapshot"
+    }
+  },
+  "event_key_column": "date",
+  "expected_duplicate_ids": 0,
+  "features": [
+    "postal_code",
+    "latitude",
+    "longitude",
+    "inspection_month",
+    "inspection_day_of_week",
+    "facility_name_frequency",
+    "prior_inspection_count",
+    "prior_positive_count",
+    "prior_positive_rate",
+    "days_since_last_inspection",
+    "last_prior_status_positive",
+    "prior_closure_count",
+    "cold_start"
+  ],
+  "features_documented_at": "prediction_time",
+  "high_cardinality_columns": [
+    "inspection_id",
+    "date",
+    "postal_code",
+    "latitude",
+    "longitude",
+    "days_since_last_inspection"
+  ],
+  "id_columns": [
+    "inspection_id"
+  ],
+  "label_source_columns": [
+    "facility_status"
+  ],
+  "measurements": [
+    {
+      "column": "date",
+      "frame": "DataSF inspection date field, local calendar date at the start of the scheduled visit",
+      "unit": "calendar date"
+    },
+    {
+      "column": "latitude",
+      "frame": "Facility latitude in the source location record",
+      "unit": "degrees"
+    },
+    {
+      "column": "longitude",
+      "frame": "Facility longitude in the source location record",
+      "unit": "degrees"
+    },
+    {
+      "column": "days_since_last_inspection",
+      "frame": "Current inspection date minus the most recent strictly earlier routine inspection date for the same facility key",
+      "unit": "days"
+    },
+    {
+      "column": "prior_positive_rate",
+      "frame": "Prior positive count divided by prior inspections with labels available under the causal rule",
+      "unit": "proportion"
+    },
+    {
+      "column": "conditional_pass_or_closure",
+      "frame": "Binary label from final facility_status at the end of the same visit",
+      "unit": "0/1"
+    }
+  ],
+  "name": "sf-food-inspection-outcome",
+  "positive_label": 1,
+  "post_hoc_columns": [
+    "facility_status",
+    "violation_observed",
+    "description"
+  ],
+  "split_windows": {
+    "eval": {
+      "end": "2023-01-01",
+      "start": "2022-01-15"
+    },
+    "holdout": {
+      "end": "2024-01-01",
+      "start": "2023-01-15"
+    },
+    "train": {
+      "end": "2022-01-01",
+      "start": "2020-01-01"
+    }
+  },
+  "splits": {
+    "train": "public/train.csv",
+    "eval": "public/eval.csv",
+    "holdout": "private/holdout.csv"
+  },
+  "target": "conditional_pass_or_closure",
+  "task": {
+    "decision_user": "San Francisco Department of Public Health Food Protection Program inspection supervisor deciding whether to add a second inspector or reserve a same-day re-inspection slot when a routine inspection begins.",
+    "features": [
+      {
+        "availability": "Facility permit/location record known at scheduling; may be missing.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "ZIP code of the facility from the permit/location record.",
+        "name": "postal_code"
+      },
+      {
+        "availability": "Facility permit/location record known at scheduling; missing for many rows.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "WGS84 latitude of the facility.",
+        "name": "latitude"
+      },
+      {
+        "availability": "Facility permit/location record known at scheduling; missing for many rows.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "WGS84 longitude of the facility.",
+        "name": "longitude"
+      },
+      {
+        "availability": "Known once the visit is scheduled; derived from the source date field. Historical operational availability is assumed, not separately documented.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "Calendar month (1 through 12) of the scheduled routine inspection date.",
+        "name": "inspection_month"
+      },
+      {
+        "availability": "Known once the visit is scheduled; derived from the source date field. Historical operational availability is assumed, not separately documented.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "Day of week of the scheduled routine inspection date, encoded Monday equal to 0 through Sunday equal to 6.",
+        "name": "inspection_day_of_week"
+      },
+      {
+        "availability": "Computed from routine inspection dates strictly before the current visit; no outcome labels are used.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "Number of strictly earlier routine inspections with the same normalized facility name (case and whitespace normalized), a rough chain or multi-site indicator.",
+        "name": "facility_name_frequency"
+      },
+      {
+        "availability": "Computed from routine inspection dates strictly before the current visit; no outcome labels are used.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "Number of strictly earlier routine inspections with the same facility key (normalized name plus address).",
+        "name": "prior_inspection_count"
+      },
+      {
+        "availability": "Training-window labels only for eval and holdout rows; scored eval and holdout labels are excluded. For training rows, strictly earlier training labels are used.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "Number of strictly earlier routine inspections of the same facility key with a positive outcome among labels available under the causal rule.",
+        "name": "prior_positive_count"
+      },
+      {
+        "availability": "Training-window labels only for eval and holdout rows; scored eval and holdout labels are excluded.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "prior_positive_count divided by the number of prior inspections with labels available under the causal rule; 0 when that labeled denominator is zero. This is a causal training-label rate, not a rate over scored rows.",
+        "name": "prior_positive_rate"
+      },
+      {
+        "availability": "Computed from dates strictly before the current visit; no outcome labels are used.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "Days between the current inspection date and the most recent strictly earlier routine inspection date for the same facility key; missing when none.",
+        "name": "days_since_last_inspection"
+      },
+      {
+        "availability": "Training-window labels only for eval and holdout rows; scored eval and holdout labels are excluded.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "1 if the most recent prior routine inspection with an allowed label ended in Conditional Pass, documented typo variant, or Closure; 0 if it passed; missing when no allowed prior label exists.",
+        "name": "last_prior_status_positive"
+      },
+      {
+        "availability": "Training-window labels only for eval and holdout rows; scored eval and holdout labels are excluded.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "Number of strictly earlier routine inspections of the same facility key with a Closure outcome among labels available under the causal rule.",
+        "name": "prior_closure_count"
+      },
+      {
+        "availability": "Computed from dates strictly before the current visit; no outcome labels are used.",
+        "evidence_url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+        "meaning": "1 when there is no strictly earlier routine inspection for the facility key; 0 otherwise.",
+        "name": "cold_start"
+      }
+    ],
+    "outcome_horizon": "The same scheduled inspection visit; final facility status is recorded at the end of that visit.",
+    "population": "Routine inspections of San Francisco food facilities dated 2020-01-01 through 2023-12-31 with a non-null facility_status mapping to PASS or a documented positive typo variant or CLOSURE, and with usable name plus address; one row per inspection_id. Non-routine visit types and unknown or other statuses are excluded, never labeled negative. Label-derived prior-history features for eval and holdout use training-window labels only.",
+    "prediction_time": "At the start of the scheduled routine inspection (the inspection date), before the inspector enters. Features use the facility permit and location record, the scheduled date, and prior routine inspections. Label-derived prior features for eval and holdout use only training-window labels whose outcomes closed before the scored row; current-visit violations and final status are not used.",
+    "prediction_time_note": "Prediction is at the start of the scheduled visit; the final same-visit status is the outcome.",
+    "question": "Will a routine food-safety inspection of a San Francisco food facility end in a Conditional Pass or Closure rather than a Pass?",
+    "simple_references": "Majority: always predict Pass. Persistence: last_prior_status_positive, with missing at cold start. Calendar and identity: inspection_month, inspection_day_of_week, postal_code, facility_name_frequency, prior_inspection_count, cold_start.",
+    "split_policy": "Fixed chronological boundaries: train 2020-01-01 through 2021-12-31; eval 2022-01-15 through 2022-12-31; holdout 2023-01-15 through 2023-12-31. Embargo: drop 2022-01-01 through 2022-01-14 and 2023-01-01 through 2023-01-14, creating a 14-day gap at each boundary. No shuffling or random split. Approximate pre-embargo counts: train 5,506 routine inspections and 459 positives; eval 4,660 and 488; holdout 2,695 and 276.",
+    "title": "Will a San Francisco routine food inspection end in a Conditional Pass or Closure?",
+    "usefulness": "The label is assigned after the visit and is unknown at the decision instant; current violations and final status are excluded. The model combines facility identity, location, season, and strictly prior compliance history to rank likely failing routine inspections. This is a real triage problem for supervisory or re-inspection capacity, and the always-Pass and persistence baselines make lift measurable. The eval and holdout prior-label restriction keeps the evaluation conservative."
+  },
+  "time_column": "date",
+  "timing": {
+    "features": {
+      "period": null,
+      "published_days_after_period_end": null,
+      "source_kind": "administrative_record"
+    },
+    "observations": [],
+    "prediction_instant": {
+      "citation": "Task definition: start of the scheduled routine inspection, using the source date field.",
+      "days_after_period_end": null,
+      "kind": "event_time",
+      "period": null
+    },
+    "row_selection": {
+      "fields": [
+        "inspection_type",
+        "facility_status",
+        "name",
+        "address",
+        "date"
+      ],
+      "latest_period_used": null,
+      "rule": "Keep routine inspections with a non-null facility_status mapping to PASS or a documented positive typo variant or CLOSURE, usable name and address, and a parseable 2020-2023 date; deduplicate to one row per inspection_id. Exclude the 14-day embargo gaps. Unknown or other statuses are excluded, not labeled negative."
+    }
+  },
+  "positive_events": {
+    "train": {
+      "positives": 459,
+      "distinct_events": 240
+    },
+    "eval": {
+      "positives": 474,
+      "distinct_events": 178
+    },
+    "holdout": {
+      "positives": 261,
+      "distinct_events": 111
+    }
+  },
+  "adversarial_battery": {
+    "version": "1.0.0",
+    "ok": true,
+    "input_digest": "e2143e7c2f98e530ee974ef378aeca9b7d9bc4fde083c0c4024460dd465dba6a",
+    "code": {
+      "artifact_scrub.py": "8c663253e691a7b8751f9c853b40a3752a833360caafb1ea8e8f534e64af4b68",
+      "leakage_battery.py": "adbf7ee0aca0012b78cc1f1e4aeb968a23717cae30f66a02e080215e75f830e3",
+      "recovery_recipes.py": "f64c542fcda232169c95ace17421b45275194b934938c0ea4c9b68e6f844ad0e"
+    },
+    "freeze_sha256": "f63b34d1b655a94ad3a7c8f6a54b593e23d343bd842013cdf57a42f00fc62ccb",
+    "all_results_sha256": "c74707ecaec6bfbe26dfdb017c91a671eb232472e3c7d236cbab8aac4822a872",
+    "detail_files": {
+      "results-0000.jsonl": {
+        "sha256": "16c868557cd32075aee0167c88f9cbd3dfefe437b987f7289d9360ef9c8806bc",
+        "bytes": 123624
+      }
+    },
+    "exact": [],
+    "failures": [],
+    "flags": [],
+    "flag_count": 0,
+    "attempted": {
+      "statistical": 164,
+      "supervised": 480
+    },
+    "constant_or_uncovered": {
+      "statistical": 34,
+      "supervised": 142
+    },
+    "scope": {
+      "donors": [
+        "self",
+        "all"
+      ],
+      "exploratory_keys": 8,
+      "exploratory_operands": 8,
+      "max_columns": 128,
+      "scored_labels_read": false,
+      "tokens_per_column": 80,
+      "train_labels": "supervised controls only"
+    }
+  }
+}

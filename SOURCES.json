@@ -1,0 +1,23 @@
+{
+  "publisher-terms.snapshot": {
+    "url": "https://data.sf.gov/api/views/5tti-66ds.json",
+    "bytes": 28151,
+    "sha256": "766679374233c2a9f7e999ecdc0732c48dbda2a4f71f2972e432df393a96ca3f",
+    "retrieved_at_unix": 1798281750.6135306,
+    "transport_attempts": 1
+  },
+  "publisher-documentation.snapshot": {
+    "url": "https://data.sf.gov/Health-and-Social-Services/Health-Inspections-2020-2023-/5tti-66ds",
+    "bytes": 570128,
+    "sha256": "00c24af84b61ec103f34de458f71d5a3c66de89e387b12cd597677f6de210ad3",
+    "retrieved_at_unix": 1798281751.97073,
+    "transport_attempts": 1
+  },
+  "sf_food_inspections_limit_50000.json": {
+    "url": "https://data.sf.gov/resource/5tti-66ds.json?$limit=50000",
+    "bytes": 19938667,
+    "sha256": "8386b652cade425499a5db6a560df652b8c4319b723f728c0aade2f387f2bb6e",
+    "retrieved_at_unix": 1798281762.169263,
+    "transport_attempts": 1
+  }
+}
