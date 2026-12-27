@@ -15,6 +15,14 @@ configs:
     path: extract/private/holdout.csv
 ---
 
+<!-- dataset-factory:links -->
+**Dataset Factory · v-0d7a9b45d967f513**
+
+[Dataset website](https://earino.github.io/factory-sf-food-inspection-outcome/versions/v-0d7a9b45d967f513/) · [GitHub release](https://github.com/earino/factory-sf-food-inspection-outcome/releases/tag/v-0d7a9b45d967f513) · [Hugging Face](https://huggingface.co/datasets/earino/factory-sf-food-inspection-outcome/tree/v-0d7a9b45d967f513) · [Catalogue](https://earino.github.io/dataset-factory-site/)
+
+Artifact: 89a2abba3d92a958200041648d51b5b80f61fd9b9ae780ac86f39b8ce9dffb1c
+<!-- /dataset-factory:links -->
+
 # Will a San Francisco routine food inspection end in a Conditional Pass or Closure?
 
 Will a routine food-safety inspection of a San Francisco food facility end in a Conditional Pass or Closure rather than a Pass?
